@@ -1,0 +1,1721 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Zayi's — Comidas Rápidas</title>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --rojo: #cc1a00;
+    --rojo-vivo: #ff2200;
+    --naranja: #ff6a00;
+    --amarillo: #ffcc00;
+    --negro: #0a0a0a;
+    --carbon: #111111;
+    --gris-oscuro: #1c1c1c;
+    --blanco: #f5f0e8;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background-color: var(--negro);
+    background-image:
+      radial-gradient(ellipse at 20% 10%, rgba(204,26,0,0.12) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 90%, rgba(255,106,0,0.10) 0%, transparent 50%),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.06'/%3E%3C/svg%3E");
+    color: var(--blanco);
+    font-family: 'Nunito', Arial, sans-serif;
+    min-height: 100vh;
+    padding: 0 0 40px 0;
+  }
+
+  .hoja { position: fixed; pointer-events: none; z-index: 0; opacity: 0.15; }
+  .hoja-tl { top: -10px; left: -10px; transform: rotate(-30deg); }
+  .hoja-tr { top: -10px; right: -10px; transform: rotate(60deg) scaleX(-1); }
+  .hoja-bl { bottom: 40px; left: -10px; transform: rotate(20deg); }
+  .hoja-br { bottom: 40px; right: -10px; transform: rotate(-20deg) scaleX(-1); }
+  .hoja svg { width: 130px; height: 130px; }
+
+  header {
+    position: relative; z-index: 1;
+    text-align: center;
+    padding: 36px 20px 20px;
+    background: linear-gradient(180deg, rgba(204,26,0,0.22) 0%, transparent 100%);
+    border-bottom: 2px solid rgba(255,106,0,0.25);
+  }
+
+  .logo-wrap {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 110px; height: 110px; border-radius: 50%;
+    background: radial-gradient(circle at 50% 60%, #ff6a00 0%, #cc1a00 50%, #1a0000 100%);
+    box-shadow: 0 0 30px rgba(255,106,0,0.6), 0 0 60px rgba(204,26,0,0.3);
+    animation: pulso 3s ease-in-out infinite;
+    margin-bottom: 12px;
+    border: 3px solid rgba(255,204,0,0.35);
+  }
+  @keyframes pulso {
+    0%,100% { box-shadow: 0 0 30px rgba(255,106,0,0.6), 0 0 60px rgba(204,26,0,0.3); }
+    50%      { box-shadow: 0 0 50px rgba(255,106,0,0.9), 0 0 90px rgba(204,26,0,0.5); }
+  }
+  .logo-texto { font-family:'Oswald',sans-serif; font-size:38px; font-weight:700; color:var(--amarillo); text-shadow:2px 2px 0 #cc1a00,0 0 20px rgba(255,204,0,0.5); line-height:1; }
+  .logo-sub { font-size:8.5px; color:var(--blanco); opacity:0.65; letter-spacing:1.5px; text-transform:uppercase; line-height:1.4; margin-top:3px; }
+  header h1 { font-family:'Oswald',sans-serif; font-size:12px; font-weight:400; letter-spacing:4px; text-transform:uppercase; color:rgba(245,240,232,0.45); margin-top:6px; }
+  .llama-sep { display:flex; justify-content:center; gap:6px; margin:6px 0 18px; font-size:20px; animation:flamear 1.8s ease-in-out infinite alternate; }
+  @keyframes flamear { from{filter:hue-rotate(0deg) brightness(1)} to{filter:hue-rotate(15deg) brightness(1.3)} }
+
+  .menu-wrap { position:relative; z-index:1; max-width:860px; margin:0 auto; padding:0 14px; }
+
+  .tabs-scroll { display:flex; overflow-x:auto; gap:8px; padding:0 2px 12px; scrollbar-width:none; -ms-overflow-style:none; }
+  .tabs-scroll::-webkit-scrollbar { display:none; }
+
+  .tab-btn {
+    flex-shrink:0; background:var(--gris-oscuro); color:rgba(245,240,232,0.65);
+    border:1px solid rgba(255,106,0,0.2); border-radius:50px;
+    padding:10px 18px; font-family:'Oswald',sans-serif; font-size:13px; font-weight:600;
+    letter-spacing:0.5px; cursor:pointer; transition:all 0.25s; white-space:nowrap;
+  }
+  .tab-btn:hover { background:rgba(255,106,0,0.15); border-color:var(--naranja); color:var(--amarillo); }
+  .tab-btn.activo {
+    background:linear-gradient(135deg,var(--rojo) 0%,var(--naranja) 100%);
+    border-color:transparent; color:var(--amarillo); font-weight:700;
+    box-shadow:0 4px 16px rgba(255,106,0,0.35);
+  }
+
+  .panel {
+    display:none;
+    background:linear-gradient(160deg,#181818 0%,#111111 100%);
+    border-radius:16px; border:1px solid rgba(255,106,0,0.15);
+    padding:22px 18px;
+    box-shadow:0 8px 32px rgba(0,0,0,0.5);
+    animation:fadeIn 0.3s ease;
+  }
+  .panel.activo { display:block; }
+  @keyframes fadeIn { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+
+  .cat-img { width:100%; height:140px; object-fit:cover; border-radius:10px; margin-bottom:18px; opacity:0.82; border:1px solid rgba(255,106,0,0.2); }
+
+  .cat-titulo {
+    font-family:'Oswald',sans-serif; font-size:20px; font-weight:700;
+    color:var(--naranja); letter-spacing:2px; text-transform:uppercase;
+    margin-bottom:16px; padding-bottom:10px; border-bottom:2px solid rgba(204,26,0,0.4);
+    display:flex; align-items:center; gap:10px;
+  }
+  .cat-titulo::before { content:''; display:inline-block; width:4px; height:22px; background:linear-gradient(180deg,var(--amarillo),var(--rojo)); border-radius:2px; }
+
+  .item { display:flex; justify-content:space-between; align-items:center; padding:13px 6px; border-bottom:1px solid rgba(255,255,255,0.06); border-radius:6px; transition:background 0.2s; }
+  .item:hover { background:rgba(255,106,0,0.06); }
+  .item-nombre { font-size:16px; font-weight:600; color:var(--blanco); flex:1; }
+  .item-dots { flex:1; border-bottom:1px dotted rgba(255,255,255,0.12); margin:0 10px; height:1px; align-self:center; }
+  .item-precio { font-family:'Oswald',sans-serif; font-size:17px; font-weight:700; color:var(--amarillo); white-space:nowrap; }
+  .item-desc { font-size:12px; color:rgba(255,170,60,0.75); padding:3px 8px 8px; line-height:1.5; }
+
+  .combo-card {
+    background:linear-gradient(135deg,#1e0d00 0%,#1a1a1a 100%);
+    border:1px solid rgba(204,26,0,0.4); border-radius:12px;
+    padding:16px; margin-bottom:16px; position:relative; overflow:hidden;
+  }
+  .combo-card::before { content:''; position:absolute; top:0; left:0; right:0; height:3px; background:linear-gradient(90deg,var(--rojo),var(--naranja),var(--amarillo)); }
+  .combo-header { display:flex; justify-content:space-between; align-items:baseline; margin-bottom:8px; }
+  .combo-nombre { font-family:'Oswald',sans-serif; font-size:17px; font-weight:700; color:var(--amarillo); }
+  .combo-precio { font-family:'Oswald',sans-serif; font-size:22px; font-weight:700; color:var(--naranja); }
+  .combo-desc { font-size:13px; color:rgba(245,240,232,0.65); line-height:1.6; }
+
+  footer { position:relative; z-index:1; text-align:center; margin-top:32px; padding:20px; }
+  .footer-card { display:inline-block; background:linear-gradient(135deg,rgba(204,26,0,0.2),rgba(255,106,0,0.1)); border:1px solid rgba(255,106,0,0.3); border-radius:14px; padding:18px 32px; }
+  .footer-nombre { font-family:'Oswald',sans-serif; font-size:18px; font-weight:700; color:var(--amarillo); letter-spacing:2px; }
+  .footer-slogan { font-size:11px; color:rgba(245,240,232,0.45); letter-spacing:2px; text-transform:uppercase; margin:4px 0 10px; }
+  .footer-tel { font-family:'Oswald',sans-serif; font-size:22px; color:var(--naranja); }
+  .footer-tel span { font-size:12px; color:rgba(245,240,232,0.45); display:block; margin-bottom:2px; }
+
+  .admin-toggle { display:block; margin:18px auto 0; background:none; border:1px solid rgba(255,255,255,0.1); color:rgba(255,255,255,0.22); font-size:11px; letter-spacing:1px; padding:6px 14px; border-radius:20px; cursor:pointer; transition:all 0.2s; }
+  .admin-toggle:hover { color:rgba(255,255,255,0.5); border-color:rgba(255,255,255,0.3); }
+
+  .admin-modal { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.88); z-index:1000; align-items:center; justify-content:center; }
+  .admin-modal.visible { display:flex; }
+  .admin-box { background:#1a1a1a; border:1px solid rgba(255,106,0,0.4); border-radius:16px; padding:28px 22px; width:92%; max-width:420px; max-height:85vh; overflow-y:auto; }
+  .admin-box h2 { font-family:'Oswald',sans-serif; color:var(--naranja); font-size:18px; letter-spacing:2px; margin-bottom:18px; text-align:center; }
+
+  .admin-input { width:100%; background:#111; border:1px solid rgba(255,106,0,0.3); border-radius:8px; padding:12px 16px; color:var(--blanco); font-size:16px; margin-bottom:12px; outline:none; }
+  .admin-input:focus { border-color:var(--naranja); }
+  .admin-error { color:#ff4444; font-size:13px; margin-bottom:10px; display:none; }
+
+  .btn-rojo { background:linear-gradient(135deg,var(--rojo),var(--naranja)); color:var(--amarillo); border:none; border-radius:8px; padding:12px 28px; font-family:'Oswald',sans-serif; font-size:15px; font-weight:700; cursor:pointer; letter-spacing:1px; width:100%; transition:opacity 0.2s; }
+  .btn-rojo:hover { opacity:0.85; }
+  .btn-cerrar { background:transparent; border:1px solid rgba(255,255,255,0.15); color:rgba(255,255,255,0.5); border-radius:8px; padding:10px; cursor:pointer; margin-top:10px; width:100%; font-size:13px; transition:all 0.2s; }
+  .btn-cerrar:hover { border-color:rgba(255,255,255,0.4); color:var(--blanco); }
+
+  .editor-cat { font-family:'Oswald',sans-serif; font-size:13px; color:var(--naranja); letter-spacing:1px; padding:14px 0 4px; text-transform:uppercase; border-top:1px solid rgba(255,106,0,0.15); margin-top:8px; }
+  .editor-item { display:flex; align-items:center; justify-content:space-between; padding:9px 0; border-bottom:1px solid rgba(255,255,255,0.06); gap:10px; }
+  .editor-nombre { font-size:13px; color:var(--blanco); flex:1; }
+  .editor-precio { width:88px; background:#111; border:1px solid rgba(255,106,0,0.3); border-radius:6px; padding:6px 8px; color:var(--amarillo); font-family:'Oswald',sans-serif; font-size:14px; text-align:right; outline:none; }
+  .editor-precio:focus { border-color:var(--naranja); }
+  .btn-guardar { position:sticky; bottom:0; padding-top:14px; background:#1a1a1a; }
+
+  @media(max-width:600px) { .logo-wrap{width:90px;height:90px} .logo-texto{font-size:30px} }
+  /* ===== CARRITO ===== */
+  .btn-agregar {
+    background: linear-gradient(135deg, var(--rojo), var(--naranja));
+    color: var(--amarillo);
+    border: none;
+    border-radius: 6px;
+    padding: 5px 12px;
+    font-family: 'Oswald', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: opacity 0.2s, transform 0.15s;
+    white-space: nowrap;
+    letter-spacing: 0.5px;
+  }
+  .btn-agregar:hover { opacity: 0.85; transform: scale(1.05); }
+
+  .carrito-flotante {
+    position: fixed;
+    bottom: 24px;
+    right: 18px;
+    z-index: 900;
+  }
+  .carrito-burbuja {
+    background: linear-gradient(135deg, var(--rojo), var(--naranja));
+    color: var(--amarillo);
+    width: 58px; height: 58px;
+    border-radius: 50%;
+    border: none;
+    font-size: 26px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 4px 20px rgba(255,106,0,0.5);
+    position: relative;
+    transition: transform 0.2s;
+  }
+  .carrito-burbuja:hover { transform: scale(1.08); }
+  .carrito-badge {
+    position: absolute;
+    top: -4px; right: -4px;
+    background: var(--amarillo);
+    color: var(--negro);
+    font-size: 11px;
+    font-family: 'Oswald', sans-serif;
+    font-weight: 700;
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    display: none;
+  }
+  .carrito-badge.visible { display: flex; }
+
+  /* MODAL CARRITO */
+  .carrito-modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.88);
+    z-index: 1100;
+    align-items: flex-end;
+    justify-content: center;
+    padding-bottom: 0;
+  }
+  .carrito-modal.visible { display: flex; }
+
+  .carrito-panel {
+    background: #1a1a1a;
+    border: 1px solid rgba(255,106,0,0.35);
+    border-radius: 20px 20px 0 0;
+    width: 100%;
+    max-width: 520px;
+    max-height: 90vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    animation: slideUp 0.3s cubic-bezier(0.34,1.2,0.64,1);
+  }
+  @keyframes slideUp {
+    from { transform: translateY(100%); opacity: 0; }
+    to   { transform: translateY(0); opacity: 1; }
+  }
+
+  .carrito-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 18px 20px 14px;
+    border-bottom: 1px solid rgba(255,106,0,0.2);
+    flex-shrink: 0;
+  }
+  .carrito-titulo {
+    font-family: 'Oswald', sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--naranja);
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+  }
+  .btn-cerrar-carrito {
+    background: rgba(255,255,255,0.08);
+    border: none;
+    color: var(--blanco);
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    font-size: 18px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: background 0.2s;
+  }
+  .btn-cerrar-carrito:hover { background: rgba(255,255,255,0.18); }
+
+  .carrito-cuerpo {
+    overflow-y: auto;
+    flex: 1;
+    padding: 14px 20px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--naranja) transparent;
+  }
+
+  .carrito-vacio {
+    text-align: center;
+    padding: 40px 20px;
+    color: rgba(245,240,232,0.4);
+    font-size: 14px;
+    letter-spacing: 0.5px;
+  }
+  .carrito-vacio-icon { font-size: 44px; margin-bottom: 10px; }
+
+  /* ITEMS DEL CARRITO */
+  .carrito-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+  .carrito-item-nombre {
+    flex: 1;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--blanco);
+    line-height: 1.3;
+  }
+  .carrito-item-subtotal {
+    font-family: 'Oswald', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--amarillo);
+    white-space: nowrap;
+    min-width: 68px;
+    text-align: right;
+  }
+  .carrito-controles {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .btn-qty {
+    background: rgba(255,106,0,0.15);
+    border: 1px solid rgba(255,106,0,0.3);
+    color: var(--naranja);
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: background 0.2s;
+    line-height: 1;
+  }
+  .btn-qty:hover { background: rgba(255,106,0,0.3); }
+  .qty-num {
+    font-family: 'Oswald', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--blanco);
+    min-width: 18px;
+    text-align: center;
+  }
+
+  /* CAMPOS EXTRA */
+  .carrito-extras {
+    padding: 14px 0 4px;
+    border-top: 1px solid rgba(255,106,0,0.15);
+    margin-top: 4px;
+  }
+  .carrito-extras-titulo {
+    font-family: 'Oswald', sans-serif;
+    font-size: 12px;
+    color: var(--naranja);
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+  .campo-extra {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .campo-extra-label {
+    font-size: 13px;
+    color: rgba(245,240,232,0.6);
+    white-space: nowrap;
+    min-width: 110px;
+  }
+  .campo-extra-input {
+    flex: 1;
+    background: #111;
+    border: 1px solid rgba(255,106,0,0.25);
+    border-radius: 8px;
+    padding: 8px 12px;
+    color: var(--blanco);
+    font-size: 13px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .campo-extra-input:focus { border-color: var(--naranja); }
+  .campo-extra-input::placeholder { color: rgba(245,240,232,0.3); }
+
+  /* TOGGLE DESECHABLES */
+  .toggle-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .toggle-switch {
+    position: relative;
+    width: 44px;
+    height: 24px;
+    flex-shrink: 0;
+  }
+  .toggle-switch input { opacity: 0; width: 0; height: 0; }
+  .toggle-slider {
+    position: absolute;
+    inset: 0;
+    background: rgba(255,255,255,0.12);
+    border-radius: 24px;
+    cursor: pointer;
+    transition: background 0.3s;
+  }
+  .toggle-slider:before {
+    content: '';
+    position: absolute;
+    width: 18px; height: 18px;
+    left: 3px; top: 3px;
+    background: #fff;
+    border-radius: 50%;
+    transition: transform 0.3s;
+  }
+  .toggle-switch input:checked + .toggle-slider { background: var(--naranja); }
+  .toggle-switch input:checked + .toggle-slider:before { transform: translateX(20px); }
+  .toggle-label {
+    font-size: 13px;
+    color: rgba(245,240,232,0.7);
+    cursor: pointer;
+  }
+
+  /* TOTAL Y BOTONES */
+  .carrito-pie {
+    padding: 14px 20px 20px;
+    border-top: 1px solid rgba(255,106,0,0.2);
+    flex-shrink: 0;
+    background: #1a1a1a;
+  }
+  .carrito-total-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 14px;
+  }
+  .carrito-total-label {
+    font-family: 'Oswald', sans-serif;
+    font-size: 14px;
+    color: rgba(245,240,232,0.6);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+  .carrito-total-valor {
+    font-family: 'Oswald', sans-serif;
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--amarillo);
+  }
+  .carrito-btns {
+    display: flex;
+    gap: 10px;
+  }
+  .btn-seguir {
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.18);
+    color: var(--blanco);
+    border-radius: 10px;
+    padding: 13px 18px;
+    font-family: 'Oswald', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    letter-spacing: 0.5px;
+    transition: background 0.2s;
+    white-space: nowrap;
+  }
+  .btn-seguir:hover { background: rgba(255,255,255,0.14); }
+  .btn-whatsapp {
+    flex: 1;
+    background: linear-gradient(135deg, #25d366, #128c7e);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: 13px 18px;
+    font-family: 'Oswald', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: opacity 0.2s;
+  }
+  .btn-whatsapp:hover { opacity: 0.88; }
+  .btn-whatsapp:disabled { opacity: 0.4; cursor: not-allowed; }
+
+
+  /* ===== LOGO HEADER ===== */
+  .logo-img-header {
+    width: 120px; height: 120px;
+    border-radius: 50%;
+    object-fit: cover;
+    box-shadow: 0 0 30px rgba(255,106,0,0.7), 0 0 60px rgba(204,26,0,0.3);
+    border: 3px solid rgba(255,204,0,0.4);
+    margin-bottom: 10px;
+  }
+  @media(max-width:600px){ .logo-img-header{width:90px;height:90px} }
+
+  /* ===== SPLASH ===== */
+  #splash {
+    position:fixed; inset:0; z-index:9999;
+    background:radial-gradient(ellipse at 50% 40%, #1a0500 0%, #080808 70%);
+    display:flex; flex-direction:column;
+    align-items:center; justify-content:center; gap:0;
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  #splash.ocultar { opacity:0; transform:scale(1.04); pointer-events:none; }
+  .splash-anillo {
+    position:absolute;
+    width:300px; height:300px; max-width:85vw; max-height:85vw;
+    border-radius:50%;
+    border:2px solid rgba(255,106,0,0.3);
+    animation:anilloExp 2.2s ease-out infinite;
+  }
+  .splash-anillo:nth-child(2){ animation-delay:0.9s; }
+  @keyframes anilloExp {
+    0%{ transform:scale(0.6); opacity:0.7; }
+    100%{ transform:scale(1.6); opacity:0; }
+  }
+  .splash-logo {
+    width:240px; max-width:75vw;
+    filter:drop-shadow(0 0 35px rgba(255,106,0,0.8));
+    animation:logoIn 1s cubic-bezier(.34,1.56,.64,1) forwards;
+    opacity:0;
+  }
+  @keyframes logoIn {
+    0%{ opacity:0; transform:scale(0.5) translateY(25px); }
+    100%{ opacity:1; transform:scale(1) translateY(0); }
+  }
+  .splash-slogan {
+    font-family:'Oswald',sans-serif;
+    font-size:12px; letter-spacing:4px; text-transform:uppercase;
+    color:rgba(255,204,0,0.85);
+    margin-top:16px;
+    animation:fadeUp 1s ease forwards; animation-delay:0.7s; opacity:0;
+  }
+  .splash-btn {
+    margin-top:28px;
+    background:linear-gradient(135deg,#cc1a00,#ff6a00);
+    color:#ffcc00; border:none; border-radius:50px;
+    padding:13px 36px;
+    font-family:'Oswald',sans-serif; font-size:16px; font-weight:700;
+    letter-spacing:2px; cursor:pointer;
+    box-shadow:0 4px 24px rgba(255,106,0,0.5);
+    animation:fadeUp 1s ease forwards; animation-delay:1.1s; opacity:0;
+    transition:transform 0.15s;
+  }
+  .splash-btn:hover{ transform:scale(1.06); }
+  @keyframes fadeUp {
+    0%{ opacity:0; transform:translateY(12px); }
+    100%{ opacity:1; transform:translateY(0); }
+  }
+
+  /* ===== LOYALTY CARD & REGISTRATION STYLES ===== */
+  .puntos-card {
+    background: linear-gradient(135deg, #222 0%, #151515 100%);
+    border: 1px dashed var(--amarillo);
+    border-radius: 12px;
+    padding: 14px;
+    margin: 12px 0;
+    text-align: center;
+    box-shadow: 0 4px 15px rgba(255, 204, 0, 0.15);
+  }
+  .puntos-card-titulo {
+    font-family: 'Oswald', sans-serif;
+    font-size: 14px;
+    color: var(--amarillo);
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+    text-transform: uppercase;
+  }
+  .puntos-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 8px;
+    margin-top: 10px;
+    justify-items: center;
+  }
+  .punto-circulo {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: #2a2a2a;
+    border: 2px solid rgba(255, 255, 255, 0.1);
+    color: rgba(255, 255, 255, 0.3);
+    font-family: 'Oswald', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s ease;
+  }
+  .punto-circulo.activo {
+    background: radial-gradient(circle, var(--amarillo) 0%, var(--naranja) 100%);
+    border-color: var(--amarillo);
+    color: var(--negro);
+    box-shadow: 0 0 10px var(--naranja);
+    transform: scale(1.08);
+  }
+  .punto-circulo.regalo {
+    border: 2px dashed var(--amarillo);
+    color: var(--amarillo);
+  }
+  .punto-circulo.regalo.activo {
+    background: radial-gradient(circle, #fff 0%, var(--amarillo) 100%);
+    color: var(--rojo);
+    animation: pulsoRegalo 1.5s infinite alternate;
+  }
+  @keyframes pulsoRegalo {
+    0% { transform: scale(1.05); box-shadow: 0 0 5px var(--amarillo); }
+    100% { transform: scale(1.15); box-shadow: 0 0 15px var(--amarillo); }
+  }
+
+  /* UPSELL DIALOG */
+  .upsell-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.85);
+    z-index: 2000;
+    align-items: center;
+    justify-content: center;
+  }
+  .upsell-overlay.visible { display: flex; }
+  .upsell-box {
+    background: #1c1c1c;
+    border: 2px solid var(--naranja);
+    border-radius: 18px;
+    padding: 24px;
+    width: 90%;
+    max-width: 440px;
+    text-align: center;
+    box-shadow: 0 10px 40px rgba(255,106,0,0.4);
+    animation: popIn 0.35s cubic-bezier(0.34,1.56,0.64,1);
+  }
+  @keyframes popIn {
+    from { transform: scale(0.7); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+  .upsell-title {
+    font-family: 'Oswald', sans-serif;
+    color: var(--amarillo);
+    font-size: 20px;
+    margin-bottom: 12px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+  .upsell-desc {
+    font-size: 15px;
+    color: var(--blanco);
+    line-height: 1.5;
+    margin-bottom: 20px;
+  }
+  .upsell-img {
+    width: 120px;
+    height: 120px;
+    object-fit: cover;
+    border-radius: 50%;
+    margin: 10px auto 20px;
+    border: 3px solid var(--naranja);
+    box-shadow: 0 0 15px rgba(255,106,0,0.3);
+  }
+  .upsell-btns {
+    display: flex;
+    gap: 12px;
+  }
+  .btn-upsell-si {
+    flex: 1;
+    background: linear-gradient(135deg, var(--rojo-vivo), var(--naranja));
+    color: var(--amarillo);
+    border: none;
+    border-radius: 10px;
+    padding: 12px;
+    font-family: 'Oswald', sans-serif;
+    font-weight: 700;
+    font-size: 15px;
+    cursor: pointer;
+    transition: transform 0.15s;
+  }
+  .btn-upsell-si:hover { transform: scale(1.04); }
+  .btn-upsell-no {
+    flex: 1;
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.15);
+    color: rgba(255,255,255,0.6);
+    border-radius: 10px;
+    padding: 12px;
+    font-family: 'Oswald', sans-serif;
+    font-size: 15px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-upsell-no:hover { border-color: rgba(255,255,255,0.3); color: var(--blanco); }
+
+  /* SPLASH LOYALTY FORM */
+  .splash-form-wrap {
+    width: 85%;
+    max-width: 320px;
+    margin-top: 15px;
+    z-index: 10;
+    animation: fadeUp 1s ease forwards;
+    animation-delay: 1.1s;
+    opacity: 0;
+  }
+  .splash-form-title {
+    font-family: 'Oswald', sans-serif;
+    color: var(--amarillo);
+    font-size: 13px;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+    text-transform: uppercase;
+  }
+  .splash-input {
+    width: 100%;
+    background: rgba(0, 0, 0, 0.6);
+    border: 1px solid rgba(255,106,0,0.4);
+    border-radius: 25px;
+    padding: 10px 18px;
+    color: var(--blanco);
+    font-size: 14px;
+    text-align: center;
+    outline: none;
+    margin-bottom: 8px;
+    transition: border-color 0.2s;
+  }
+  .splash-input:focus { border-color: var(--amarillo); }
+  .splash-btn-sub {
+    font-size: 11px;
+    color: rgba(255,255,255,0.4);
+    background: none;
+    border: none;
+    text-decoration: underline;
+    cursor: pointer;
+    margin-top: 6px;
+    display: inline-block;
+  }
+
+</style>
+</head>
+<body>
+
+
+<!-- ===== PANTALLA BIENVENIDA ===== -->
+<div id="splash">
+  <div class="splash-anillo"></div>
+  <div class="splash-anillo"></div>
+  <picture>
+    <source srcset="assets/logo.webp" type="image/webp">
+    <img class="splash-logo" src="assets/logo.png" alt="Zayi's" loading="eager">
+  </picture>
+  <div class="splash-slogan">Excelencia · Sabor · Servicio</div>
+  
+  <!-- Formulario de Consulta de Puntos y Registro -->
+  <div class="splash-form-wrap" id="splashLoyaltyForm">
+    <!-- Paso 1: Ingresar Celular -->
+    <div id="loyaltyStep1">
+      <div class="splash-form-title">Ingresa tu celular para ver tus puntos</div>
+      <input type="tel" class="splash-input" id="inputSplashCelular" placeholder="Ej: 3178851530" maxlength="15">
+      <button class="splash-btn" id="btnConsultarPuntos" style="margin-top: 10px; padding: 10px 28px; font-size: 14px;">Consultar</button>
+      <div>
+        <button class="splash-btn-sub" id="btnOmitirLoyalty">Ingresar sin registrarme</button>
+      </div>
+    </div>
+    
+    <!-- Paso 2: Registrar Nuevo Cliente -->
+    <div id="loyaltyStep2" style="display:none">
+      <div class="splash-form-title" style="color:var(--naranja);">¡Eres nuevo! Regístrate para acumular puntos</div>
+      <div style="font-size:13px; color:rgba(255,255,255,0.6); margin-bottom:12px;">Celular: <strong id="lblSplashCelular" style="color:var(--amarillo)"></strong></div>
+      <input type="text" class="splash-input" id="regNombre" placeholder="Tu Nombre y Apellido">
+      <input type="text" class="splash-input" id="regDireccion" placeholder="Tu Dirección de Entrega">
+      <input type="text" class="splash-input" id="regCumpleanos" placeholder="Cumpleaños (Día/Mes, ej: 15/10)">
+      <button class="splash-btn" id="btnRegistrarCliente" style="margin-top: 10px; padding: 10px 28px; font-size: 14px;">Registrarse y Entrar</button>
+    </div>
+  </div>
+</div>
+
+<div class="hoja hoja-tl"><svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M10 110 Q30 20 110 10 Q80 60 10 110Z" fill="#4a7c2f"/><path d="M10 110 Q50 40 110 10" stroke="#6ab040" stroke-width="1.5" fill="none"/><path d="M10 110 Q45 55 95 25" stroke="#6ab040" stroke-width="1" fill="none"/></svg></div>
+<div class="hoja hoja-tr"><svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M10 110 Q30 20 110 10 Q80 60 10 110Z" fill="#4a7c2f"/><path d="M10 110 Q50 40 110 10" stroke="#6ab040" stroke-width="1.5" fill="none"/></svg></div>
+<div class="hoja hoja-bl"><svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M10 110 Q30 20 110 10 Q80 60 10 110Z" fill="#3d6826"/><path d="M10 110 Q50 40 110 10" stroke="#5a9030" stroke-width="1.5" fill="none"/></svg></div>
+<div class="hoja hoja-br"><svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M10 110 Q30 20 110 10 Q80 60 10 110Z" fill="#3d6826"/><path d="M10 110 Q50 40 110 10" stroke="#5a9030" stroke-width="1.5" fill="none"/></svg></div>
+
+<header>
+  <div class="logo-wrap">
+    <picture>
+      <source srcset="assets/logo.webp" type="image/webp">
+      <img class="logo-img-header" src="assets/logo.png" alt="Zayi's Logo" loading="eager">
+    </picture>
+  </div>
+  <h1>Menú Digital</h1>
+  <div class="llama-sep">🔥🔥🔥</div>
+</header>
+
+<div class="menu-wrap">
+  <div class="tabs-scroll" id="tabs">
+    <button class="tab-btn activo" data-panel="platos">🍖 Platos Especiales</button>
+    <button class="tab-btn" data-panel="pescados">🐟 Pescados</button>
+    <button class="tab-btn" data-panel="lasana">🍝 Lasaña</button>
+    <button class="tab-btn" data-panel="hamburguesas">🍔 Hamburguesas</button>
+    <button class="tab-btn" data-panel="crepes">🥞 Crepes</button>
+    <button class="tab-btn" data-panel="perros">🌭 Perros Calientes</button>
+    <button class="tab-btn" data-panel="delicias">🍟 Otras Delicias</button>
+    <button class="tab-btn" data-panel="sandwich">🥪 Sándwich</button>
+    <button class="tab-btn" data-panel="adicionales">➕ Adicionales</button>
+    <button class="tab-btn" data-panel="combos">🎁 Combos</button>
+    <button class="tab-btn" data-panel="bebidas">🥤 Bebidas</button>
+    <button class="tab-btn" data-panel="jugos">🍹 Jugos</button>
+  </div>
+
+  <!-- PLATOS ESPECIALES -->
+  <div class="panel activo" id="platos">
+    <img class="cat-img" src="https://images.unsplash.com/photo-1544025162-d76694265947?w=800&q=75&auto=format&fit=crop" alt="Platos especiales" loading="lazy">
+    <div class="cat-titulo">Platos Especiales</div>
+    <div class="item"><span class="item-nombre">Patacón mixto</span><span class="item-dots"></span><span class="item-precio" data-id="patacon-mixto">$26.000</span><button class="btn-agregar" onclick="agregarAlCarrito('patacon-mixto','Patacón mixto',this)">+</button></div>
+    <div class="item"><span class="item-nombre">Costillas ahumadas</span><span class="item-dots"></span><span class="item-precio" data-id="costillas">$28.000</span><button class="btn-agregar" onclick="agregarAlCarrito('costillas','Costillas ahumadas',this)">+</button></div>
+    <div class="item"><span class="item-nombre">Costillas ahumadas en salsa BBQ</span><span class="item-dots"></span><span class="item-precio" data-id="costillas-bbq">$30.000</span><button class="btn-agregar" onclick="agregarAlCarrito('costillas-bbq','Costillas ahumadas en salsa BBQ',this)">+</button></div>
+    <div class="item"><span class="item-nombre">Pechuga a la plancha</span><span class="item-dots"></span><span class="item-precio" data-id="pechuga-plancha">$28.000</span><button class="btn-agregar" onclick="agregarAlCarrito('pechuga-plancha','Pechuga a la plancha',this)">+</button></div>
+    <div class="item"><span class="item-nombre">Pechuga a la plancha gratinada</span><span class="item-dots"></span><span class="item-precio" data-id="pechuga-gratinada">$30.600</span><button class="btn-agregar" onclick="agregarAlCarrito('pechuga-gratinada','Pechuga a la plancha gratinada',this)">+</button></div>
+    <div class="item"><span class="item-nombre">Pechuga en salsa de champiñones</span><span class="item-dots"></span><span class="item-precio" data-id="pechuga-champinones">$32.000</span><button class="btn-agregar" onclick="agregarAlCarrito('pechuga-champinones','Pechuga en salsa de champiñones',this)">+</button></div>
+    <div class="item"><span class="item-nombre">Carne a la plancha</span><span class="item-dots"></span><span class="item-precio" data-id="carne-plancha">$28.000</span><button class="btn-agregar" onclick="agregarAlCarrito('carne-plancha','Carne a la plancha',this)">+</button></div>
+    <div class="item"><span class="item-nombre">Carne encebollada</span><span class="item-dots"></span><span class="item-precio" data-id="carne-encebollada">$31.000</span><button class="btn-agregar" onclick="agregarAlCarrito('carne-encebollada','Carne encebollada',this)">+</button></div>
+    <div class="item"><span class="item-nombre">Churrasco</span><span class="item-dots"></span><span class="item-precio" data-id="churrasco">$24.000</span><button class="btn-agregar" onclick="agregarAlCarrito('churrasco','Churrasco',this)">+</button></div>
+    <div class="item"><span class="item-nombre">Lomo de cerdo</span><span class="item-dots"></span><span class="item-precio" data-id="lomo-cerdo">$30.000</span><button class="btn-agregar" onclick="agregarAlCarrito('lomo-cerdo','Lomo de cerdo',this)">+</button></div>
+    <div class="item"><span class="item-nombre">Lomo de cerdo en salsa de champiñones</span><span class="item-dots"></span><span class="item-precio" data-id="lomo-cerdo-champinones">$33.000</span><button class="btn-agregar" onclick="agregarAlCarrito('lomo-cerdo-champinones','Lomo de cerdo en salsa de champiñones',this)">+</button></div>
+    <div class="item"><span class="item-nombre">Mazorcada</span><span class="item-dots"></span><span class="item-precio" data-id="mazorcada">$36.000</span><button class="btn-agregar" onclick="agregarAlCarrito('mazorcada','Mazorcada',this)">+</button></div>
+    <div class="item"><span class="item-nombre">Picada personal Zayi's</span><span class="item-dots"></span><span class="item-precio" data-id="picada-personal">$34.000</span><button class="btn-agregar" onclick="agregarAlCarrito('picada-personal','Picada personal Zayi s',this)">+</button></div>
+    <div class="item"><span class="item-nombre">Picada Zayi's</span><span class="item-dots"></span><span class="item-precio" data-id="picada-zayis">$45.000</span><button class="btn-agregar" onclick="agregarAlCarrito('picada-zayis','Picada Zayi s',this)">+</button></div>
+    <div class="item"><span class="item-nombre">Picada familiar</span><span class="item-dots"></span><span class="item-precio" data-id="picada-familiar">$63.000</span><button class="btn-agregar" onclick="agregarAlCarrito('picada-familiar','Picada familiar',this)">+</button></div>
+    <div class="item"><span class="item-nombre">Mega picada</span><span class="item-dots"></span><span class="item-precio" data-id="mega-picada">$85.000</span><button class="btn-agregar" onclick="agregarAlCarrito('mega-picada','Mega picada',this)">+</button></div>
+  </div>
+
+  <!-- PESCADOS -->
+  <div class="panel" id="pescados">
+    <img class="cat-img" src="https://images.unsplash.com/photo-1510130387422-82bed34b37e9?w=800&q=75&auto=format&fit=crop" alt="Pescados" loading="lazy">
+    <div class="cat-titulo">Pescados y Mariscos</div>
+    <div class="item"><span class="item-nombre">Mojarra frita</span><span class="item-dots"></span><span class="item-precio" data-id="mojarra">$35.000</span><button class="btn-agregar" onclick="agregarAlCarrito('mojarra','Mojarra frita',this)">+</button></div>
+    <div class="item"><span class="item-nombre">Cachama frita</span><span class="item-dots"></span><span class="item-precio" data-id="cachama">$35.000</span><button class="btn-agregar" onclick="agregarAlCarrito('cachama','Cachama frita',this)">+</button></div>
+  </div>
+
+  <!-- LASAÑA -->
+  <div class="panel" id="lasana">
+    <img class="cat-img" src="https://images.unsplash.com/photo-1551892374-ecf8754cf8b0?w=800&q=75&auto=format&fit=crop" alt="Lasaña" loading="lazy">
+    <div class="cat-titulo">Lasaña</div>
+    <div class="item"><span class="item-nombre">Mixta</span><span class="item-dots"></span><span class="item-precio" data-id="lasana-mixta">$22.000</span><button class="btn-agregar" onclick="agregarAlCarrito('lasana-mixta','Mixta',this)">+</button></div>
+    <div class="item"><span class="item-nombre">Carne a la boloñesa</span><span class="item-dots"></span><span class="item-precio" data-id="lasana-bolonesa">$22.000</span><button class="btn-agregar" onclick="agregarAlCarrito('lasana-bolonesa','Carne a la boloñesa',this)">+</button></div>
+    <div class="item"><span class="item-nombre">Pollo con champiñones</span><span class="item-dots"></span><span class="item-precio" data-id="lasana-pollo">$24.000</span><button class="btn-agregar" onclick="agregarAlCarrito('lasana-pollo','Pollo con champiñones',this)">+</button></div>
+  </div>
+
+  <!-- HAMBURGUESAS -->
+  <div class="panel" id="hamburguesas">
+    <img class="cat-img" src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=800&q=75&auto=format&fit=crop" alt="Hamburguesas" loading="lazy">
+    <div class="cat-titulo">Hamburguesas</div>
+    <div class="item"><span class="item-nombre">Sencilla</span><span class="item-dots"></span><span class="item-precio" data-id="hamb-sencilla">$15.000</span><button class="btn-agregar" onclick="agregarAlCarrito('hamb-sencilla','Sencilla',this)">+</button></div>
+    <div class="item"><span class="item-nombre">De pollo</span><span class="item-dots"></span><span class="item-precio" data-id="hamb-pollo">$18.000</span><button class="btn-agregar" onclick="agregarAlCarrito('hamb-pollo','De pollo',this)">+</button></div>
+    <div class="item"><span class="item-nombre">De patacón</span><span class="item-dots"></span><span class="item-precio" data-id="hamb-patacon">$20.000</span><button class="btn-agregar" onclick="agregarAlCarrito('hamb-patacon','De patacón',this)">+</button></div>
+    <div class="item"><span class="item-nombre">Doble carne</span><span class="item-dots"></span><span class="item-precio" data-id="hamb-doble">$20.000</span><button class="btn-agregar" onclick="agregarAlCarrito('hamb-doble','Doble carne',this)">+</button></div>
+    <div class="item"><span class="item-nombre">Mixta</span><span class="item-dots"></span><span class="item-precio" data-id="hamb-mixta">$21.000</span><button class="btn-agregar" onclick="agregarAlCarrito('hamb-mixta','Mixta',this)">+</button></div>
+    <div class="item"><span class="item-nombre">Criolla</span><span class="item-dots"></span><span class="item-precio" data-id="hamb-criolla">$25.000</span><button class="btn-agregar" onclick="agregarAlCarrito('hamb-criolla','Criolla',this)">+</button></div>
+    <div class="item"><span class="item-nombre">Gratinada</span><span class="item-dots"></span><span class="item-precio" data-id="hamb-gratinada">$22.000</span><button class="btn-agregar" onclick="agregarAlCarrito('hamb-gratinada','Gratinada',this)">+</button></div>
+  </div>
+
+  <!-- CREPES -->
+  <div class="panel" id="crepes">
+    <img class="cat-img" src="https://images.unsplash.com/photo-1519676867240-f03562e64548?w=800&q=75&auto=format&fit=crop" alt="Crepes" loading="lazy">
+    <div class="cat-titulo">Crepes</div>
+    <div class="item"><span class="item-nombre">Mixto</span><span class="item-dots"></span><span class="item-precio" data-id="crepe-mixto">$25.000</span><button class="btn-agregar" onclick="agregarAlCarrito('crepe-mixto','Mixto',this)">+</button></div>
+    <div class="item-desc">Pollo o carne desmenuzada</div>
+    <div class="item"><span class="item-nombre">Pollo con champiñón</span><span class="item-dots"></span><span class="item-precio" data-id="crepe-pollo">$28.000</span><button class="btn-agregar" onclick="agregarAlCarrito('crepe-pollo','Pollo con champiñón',this)">+</button></div>
+  </div>
+
+  <!-- PERROS CALIENTES -->
+  <div class="panel" id="perros">
+    <img class="cat-img" src="https://images.unsplash.com/photo-1612392166886-ee8475b03af2?w=800&q=75&auto=format&fit=crop" alt="Perros calientes" loading="lazy">
+    <div class="cat-titulo">Perros Calientes</div>
+    <div class="item"><span class="item-nombre">Americano</span><span class="item-dots"></span><span class="item-precio" data-id="perro-americano">$13.000</span><button class="btn-agregar" onclick="agregarAlCarrito('perro-americano','Americano',this)">+</button></div>
+    <div class="item"><span class="item-nombre">Especial</span><span class="item-dots"></span><span class="item-precio" data-id="perro-especial">$15.000</span><button class="btn-agregar" onclick="agregarAlCarrito('perro-especial','Especial',this)">+</button></div>
+    <div class="item"><span class="item-nombre">Hawaiano</span><span class="item-dots"></span><span class="item-precio" data-id="perro-hawaiano">$15.000</span><button class="btn-agregar" onclick="agregarAlCarrito('perro-hawaiano','Hawaiano',this)">+</button></div>
+    <div class="item"><span class="item-nombre">Chorriperro</span><span class="item-dots"></span><span class="item-precio" data-id="chorriperro">$18.000</span><button class="btn-agregar" onclick="agregarAlCarrito('chorriperro','Chorriperro',this)">+</button></div>
+  </div>
+
+  <!-- OTRAS DELICIAS -->
+  <div class="panel" id="delicias">
+    <img class="cat-img" src="https://images.unsplash.com/photo-1573080496219-bb080dd4f877?w=800&q=75&auto=format&fit=crop" alt="Otras delicias" loading="lazy">
+    <div class="cat-titulo">Otras Delicias</div>
+    <div class="item"><span class="item-nombre">Salchipapa</span><span class="item-dots"></span><span class="item-precio" data-id="salchipapa">$16.000</span><button class="btn-agregar" onclick="agregarAlCarrito('salchipapa','Salchipapa',this)">+</button></div>
+    <div class="item"><span class="item-nombre">Salchipapa con ensalada</span><span class="item-dots"></span><span class="item-precio" data-id="salchipapa-ensalada">$19.000</span><button class="btn-agregar" onclick="agregarAlCarrito('salchipapa-ensalada','Salchipapa con ensalada',this)">+</button></div>
+    <div class="item"><span class="item-nombre">Choripapa</span><span class="item-dots"></span><span class="item-precio" data-id="choripapa">$19.000</span><button class="btn-agregar" onclick="agregarAlCarrito('choripapa','Choripapa',this)">+</button></div>
+    <div class="item"><span class="item-nombre">Suizo</span><span class="item-dots"></span><span class="item-precio" data-id="suizo">$21.000</span><button class="btn-agregar" onclick="agregarAlCarrito('suizo','Suizo',this)">+</button></div>
+  </div>
+
+  <!-- SANDWICH -->
+  <div class="panel" id="sandwich">
+    <img class="cat-img" src="https://images.unsplash.com/photo-1553909489-cd47e0907980?w=800&q=75&auto=format&fit=crop" alt="Sandwich" loading="lazy">
+    <div class="cat-titulo">Sándwich</div>
+    <div class="item"><span class="item-nombre">Jamón y queso</span><span class="item-dots"></span><span class="item-precio" data-id="sandwich-jamon">$6.000</span><button class="btn-agregar" onclick="agregarAlCarrito('sandwich-jamon','Jamón y queso',this)">+</button></div>
+    <div class="item-desc">Pan, jamón y queso · Aperitivo ideal</div>
+    <div class="item"><span class="item-nombre">De pollo</span><span class="item-dots"></span><span class="item-precio" data-id="sandwich-pollo">$16.000</span><button class="btn-agregar" onclick="agregarAlCarrito('sandwich-pollo','De pollo',this)">+</button></div>
+    <div class="item-desc">Con ensalada, salsas y acompañamientos</div>
+  </div>
+
+  <!-- ADICIONALES -->
+  <div class="panel" id="adicionales">
+    <div class="cat-titulo">Adicionales</div>
+    <div class="item"><span class="item-nombre">Papa a la francesa</span><span class="item-dots"></span><span class="item-precio" data-id="papa-francesa">$5.000</span><button class="btn-agregar" onclick="agregarAlCarrito('papa-francesa','Papa a la francesa',this)">+</button></div>
+    <div class="item"><span class="item-nombre">Yuca</span><span class="item-dots"></span><span class="item-precio" data-id="yuca">$8.000</span><button class="btn-agregar" onclick="agregarAlCarrito('yuca','Yuca',this)">+</button></div>
+    <div class="item"><span class="item-nombre">Ensalada</span><span class="item-dots"></span><span class="item-precio" data-id="ensalada">$8.000</span><button class="btn-agregar" onclick="agregarAlCarrito('ensalada','Ensalada',this)">+</button></div>
+  </div>
+
+  <!-- COMBOS -->
+  <div class="panel" id="combos">
+    <div class="cat-titulo">Combos</div>
+    <div class="combo-card">
+      <div class="combo-header">
+        <span class="combo-nombre">Combo 1 — Hamburguesa + Papas</span>
+        <span class="combo-precio" data-id="combo1">$17.000</span>
+      <button class="btn-agregar" onclick="agregarAlCarrito('combo1','Combo 1 — Hamburguesa + Papas',this)" style="margin-top:6px">+ Agregar</button></div>
+      <div class="combo-desc">🍔 Pan bimbo · 150 g carne de res · Queso doble crema · Jamón · Verduras frescas · Papa a la francesa</div>
+    </div>
+    <div class="combo-card">
+      <div class="combo-header">
+        <span class="combo-nombre">Combo 2 — Perro + Papas</span>
+        <span class="combo-precio" data-id="combo2">$17.000</span>
+      <button class="btn-agregar" onclick="agregarAlCarrito('combo2','Combo 2 — Perro + Papas',this)" style="margin-top:6px">+ Agregar</button></div>
+      <div class="combo-desc">🌭 Pan bimbo · Salchicha americana · Papas chip · Queso doble crema · Salsa de la casa · Papa a la francesa</div>
+    </div>
+  </div>
+
+  <!-- BEBIDAS -->
+  <div class="panel" id="bebidas">
+    <img class="cat-img" src="https://images.unsplash.com/photo-1527960471264-932f39eb5846?w=800&q=75&auto=format&fit=crop" alt="Bebidas" loading="lazy">
+    <div class="cat-titulo">Bebidas</div>
+    <div class="item"><span class="item-nombre">Gaseosa 350 ml</span><span class="item-dots"></span><span class="item-precio" data-id="gaseosa-350">$3.500</span><button class="btn-agregar" onclick="agregarAlCarrito('gaseosa-350','Gaseosa 350 ml',this)">+</button></div>
+    <div class="item"><span class="item-nombre">Gaseosa 1,5 L</span><span class="item-dots"></span><span class="item-precio" data-id="gaseosa-15">$9.000</span><button class="btn-agregar" onclick="agregarAlCarrito('gaseosa-15','Gaseosa 1,5 L',this)">+</button></div>
+    <div class="item"><span class="item-nombre">Cítrica en soda</span><span class="item-dots"></span><span class="item-precio" data-id="citrica-soda">$8.000</span><button class="btn-agregar" onclick="agregarAlCarrito('citrica-soda','Cítrica en soda',this)">+</button></div>
+    <div class="item"><span class="item-nombre">Cítrica en agua</span><span class="item-dots"></span><span class="item-precio" data-id="citrica-agua">$7.000</span><button class="btn-agregar" onclick="agregarAlCarrito('citrica-agua','Cítrica en agua',this)">+</button></div>
+    <div class="item"><span class="item-nombre">Milo</span><span class="item-dots"></span><span class="item-precio" data-id="milo">$9.000</span><button class="btn-agregar" onclick="agregarAlCarrito('milo','Milo',this)">+</button></div>
+    <div class="item"><span class="item-nombre">Michelada Póker / Águila</span><span class="item-dots"></span><span class="item-precio" data-id="michelada-poker">$20.000</span><button class="btn-agregar" onclick="agregarAlCarrito('michelada-poker','Michelada Póker / Águila',this)">+</button></div>
+    <div class="item"><span class="item-nombre">Michelada light</span><span class="item-dots"></span><span class="item-precio" data-id="michelada-light">$18.000</span><button class="btn-agregar" onclick="agregarAlCarrito('michelada-light','Michelada light',this)">+</button></div>
+  </div>
+
+  <!-- JUGOS -->
+  <div class="panel" id="jugos">
+    <img class="cat-img" src="https://images.unsplash.com/photo-1600271886742-f049cd451bba?w=800&q=75&auto=format&fit=crop" alt="Jugos" loading="lazy">
+    <div class="cat-titulo">Jugos</div>
+    <div class="item"><span class="item-nombre">Jugo en agua</span><span class="item-dots"></span><span class="item-precio" data-id="jugo-agua">$7.000</span><button class="btn-agregar" onclick="agregarAlCarrito('jugo-agua','Jugo en agua',this)">+</button></div>
+    <div class="item"><span class="item-nombre">Jugo en leche</span><span class="item-dots"></span><span class="item-precio" data-id="jugo-leche">$8.000</span><button class="btn-agregar" onclick="agregarAlCarrito('jugo-leche','Jugo en leche',this)">+</button></div>
+    <div class="item"><span class="item-nombre">Jarra de jugo en agua</span><span class="item-dots"></span><span class="item-precio" data-id="jarra-agua">$12.000</span><button class="btn-agregar" onclick="agregarAlCarrito('jarra-agua','Jarra de jugo en agua',this)">+</button></div>
+    <div class="item"><span class="item-nombre">Jarra de jugo en leche</span><span class="item-dots"></span><span class="item-precio" data-id="jarra-leche">$14.000</span><button class="btn-agregar" onclick="agregarAlCarrito('jarra-leche','Jarra de jugo en leche',this)">+</button></div>
+    <div class="item"><span class="item-nombre">Jugo Hit personal</span><span class="item-dots"></span><span class="item-precio" data-id="jugo-hit">$8.000</span><button class="btn-agregar" onclick="agregarAlCarrito('jugo-hit','Jugo Hit personal',this)">+</button></div>
+  </div>
+
+</div>
+
+<footer>
+  <div class="footer-card">
+    <div class="footer-nombre">🔥 Zayi's</div>
+    <div class="footer-slogan">Exclusividad · Sabor · Servicio</div>
+    <div class="footer-tel"><span>📞 Domicilios</span>317 885 1530</div>
+  </div>
+  <button class="admin-toggle" id="btnAdmin">⚙ Admin</button>
+</footer>
+
+
+<!-- ===== CARRITO FLOTANTE ===== -->
+<div class="carrito-flotante">
+  <button class="carrito-burbuja" id="btnAbrirCarrito" onclick="abrirCarrito()" title="Ver pedido">
+    🛒
+    <span class="carrito-badge" id="carritoBadge">0</span>
+  </button>
+</div>
+
+<!-- MODAL CARRITO -->
+<div class="carrito-modal" id="carritoModal">
+  <div class="carrito-panel">
+    <div class="carrito-header">
+      <span class="carrito-titulo">🛒 Tu Pedido</span>
+      <button class="btn-cerrar-carrito" onclick="cerrarCarrito()">✕</button>
+    </div>
+
+    <div class="carrito-cuerpo" id="carritoCuerpo">
+      <div class="carrito-vacio" id="carritoVacio">
+        <div class="carrito-vacio-icon">🍽️</div>
+        <div>Tu pedido está vacío.<br>¡Agrega algo delicioso!</div>
+      </div>
+      <div id="carritoItems"></div>
+
+      <!-- CAMPOS EXTRA -->
+      <div class="carrito-extras" id="carritoExtras" style="display:none">
+        <!-- TARJETA DE PUNTOS EN EL CARRITO -->
+        <div class="puntos-card" id="cartLoyaltyCard" style="display:none">
+          <div class="puntos-card-titulo" id="cartLoyaltyName">Tus Puntos</div>
+          <div style="font-size:12px; color:rgba(255,255,255,0.6); margin-bottom:6px;" id="cartLoyaltyPointsText">Tienes 0 de 12 puntos</div>
+          <div class="puntos-grid" id="cartPuntosGrid"></div>
+          <div id="obsequioAlerta" style="display:none; color:var(--amarillo); font-weight:700; font-size:13px; margin-top:10px; animation: pulsoRegalo 1.5s infinite alternate;">
+            🎁 ¡Tienes 12 puntos! Recibirás un obsequio en tu pedido.
+          </div>
+        </div>
+
+        <div class="carrito-extras-titulo">Detalles del pedido</div>
+
+        <!-- CLIENTE INFO (PRELLENADO) -->
+        <div class="campo-extra" id="cartClienteInfo" style="display:none; flex-direction:column; align-items:flex-start; gap:4px; margin-bottom:12px; background:rgba(255,255,255,0.03); padding:8px; border-radius:8px; border:1px solid rgba(255,255,255,0.05);">
+          <span style="font-size:12px; color:rgba(255,255,255,0.5);">👤 Cliente: <strong id="lblCartNombre" style="color:var(--blanco)">-</strong></span>
+          <span style="font-size:12px; color:rgba(255,255,255,0.5);">📞 Celular: <strong id="lblCartCelular" style="color:var(--blanco)">-</strong></span>
+        </div>
+
+        <!-- DESECHABLES -->
+        <div class="campo-extra" style="margin-bottom:14px">
+          <div class="toggle-wrap">
+            <label class="toggle-switch">
+              <input type="checkbox" id="chkDesechables">
+              <span class="toggle-slider"></span>
+            </label>
+            <span class="toggle-label" onclick="document.getElementById('chkDesechables').click()">🥤 Incluir desechables</span>
+          </div>
+        </div>
+
+        <!-- DOMICILIO -->
+        <div class="campo-extra">
+          <span class="campo-extra-label">📍 Dirección domicilio</span>
+          <input type="text" class="campo-extra-input" id="inputDomicilio"
+            placeholder="Ej: Cra 5 #10-23, barrio..." autocomplete="off">
+        </div>
+
+        <!-- NOTAS -->
+        <div class="campo-extra">
+          <span class="campo-extra-label">📝 Notas / sin ingredientes</span>
+          <input type="text" class="campo-extra-input" id="inputNotas"
+            placeholder="Ej: sin cebolla, extra salsa..." autocomplete="off">
+        </div>
+      </div>
+    </div>
+
+    <div class="carrito-pie" id="carritoPie" style="display:none">
+      <div class="carrito-total-row">
+        <span class="carrito-total-label">Total estimado</span>
+        <span class="carrito-total-valor" id="carritoTotal">$0</span>
+      </div>
+      <div class="carrito-btns">
+        <button class="btn-seguir" onclick="cerrarCarrito()">← Seguir</button>
+        <button class="btn-whatsapp" id="btnWhatsapp" onclick="enviarWhatsapp()">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+          Pedir por WhatsApp
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL ADMIN -->
+<div class="admin-modal" id="adminModal">
+  <div class="admin-box">
+    <div id="adminLogin">
+      <h2>🔒 Acceso Admin</h2>
+      <input type="password" class="admin-input" id="adminPass" placeholder="Contraseña" autocomplete="off">
+      <div class="admin-error" id="adminError">Contraseña incorrecta</div>
+      <button class="btn-rojo" id="btnIngresar">Ingresar</button>
+      <button class="btn-cerrar" id="btnCancelarLogin">Cancelar</button>
+    </div>
+    <div id="adminEditor" style="display:none">
+      <h2>✏️ Editar Precios</h2>
+      <div id="editorLista"></div>
+      <div style="margin-top: 14px; border-top: 1px solid rgba(255,106,0,0.15); padding-top: 14px; text-align: left;">
+        <span style="font-size:12px; color:var(--naranja); font-weight:700; display:block; margin-bottom:6px;">🔗 URL GOOGLE APPS SCRIPT</span>
+        <input type="text" class="admin-input" id="adminScriptUrl" placeholder="https://script.google.com/macros/s/.../exec" style="font-size:12px; padding:8px 12px; margin-bottom:0;">
+      </div>
+      <div class="btn-guardar">
+        <button class="btn-rojo" id="btnGuardar">💾 Guardar cambios</button>
+        <button class="btn-cerrar" id="btnSalir">Cerrar sesión</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MODAL UPSELLING (ASISTENTE DE VENTAS) ===== -->
+<div class="upsell-overlay" id="upsellModal">
+  <div class="upsell-box">
+    <div class="upsell-title">🍟 ¿Un Acompañamiento?</div>
+    <div class="upsell-img" style="background-image:url('https://images.unsplash.com/photo-1573080496219-bb080dd4f877?w=300&q=75&auto=format&fit=crop'); background-size:cover; background-position:center;"></div>
+    <div class="upsell-desc" id="upsellText">¡Hola! ¿Deseas acompañar tu deliciosa hamburguesa con una porción de papas a la francesa crujientes por solo $5.000?</div>
+    <div class="upsell-btns">
+      <button class="btn-upsell-si" id="btnUpsellSi">¡Sí, agregar!</button>
+      <button class="btn-upsell-no" id="btnUpsellNo">No, gracias</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// CONFIGURACIÓN E INTEGRACIÓN
+// ⚠️ Si tienes una URL fija del Apps Script, pégala aquí para que no dependa del localStorage:
+const APPS_SCRIPT_URL_FIJA = 'https://script.google.com/macros/s/AKfycbxRSSn6wPfadJqa-7byUReylSlnl_ndfp4b1SswiIa1-IHbYwJtEfmc9mDP2PQnHevBag/exec'; // Ej: 'https://script.google.com/macros/s/XXXXX/exec'
+let APPS_SCRIPT_URL = localStorage.getItem('zayis-script-url') || APPS_SCRIPT_URL_FIJA;
+let clienteActual = null; // { celular, nombre, direccion, cumpleanos, puntos }
+let upselledThisSession = false;
+
+// ===== ENVÍO A GOOGLE SHEETS (iframe oculto, evita problemas de CORS) =====
+function enviarAppsScript(payloadObj) {
+  return new Promise((resolve) => {
+    if (!APPS_SCRIPT_URL) { resolve(false); return; }
+    let iframe = document.getElementById('ifrmEnvioOculto');
+    if (!iframe) {
+      iframe = document.createElement('iframe');
+      iframe.name = 'ifrmEnvioOculto';
+      iframe.id = 'ifrmEnvioOculto';
+      iframe.style.display = 'none';
+      document.body.appendChild(iframe);
+    }
+    const form = document.createElement('form');
+    form.method = 'POST';
+    form.action = APPS_SCRIPT_URL;
+    form.target = 'ifrmEnvioOculto';
+    form.style.display = 'none';
+
+    const input = document.createElement('input');
+    input.type = 'hidden';
+    input.name = 'payload';
+    input.value = JSON.stringify(payloadObj);
+    form.appendChild(input);
+
+    document.body.appendChild(form);
+    form.submit();
+    setTimeout(() => { form.remove(); resolve(true); }, 400);
+  });
+}
+
+// ===== CONSULTA A GOOGLE SHEETS VÍA JSONP (evita problemas de CORS en GET) =====
+function jsonpGet(params) {
+  return new Promise((resolve) => {
+    if (!APPS_SCRIPT_URL) { resolve({ found:false }); return; }
+    const callbackName = 'jsonpCb_' + Date.now() + '_' + Math.floor(Math.random()*10000);
+    const script = document.createElement('script');
+    let resuelto = false;
+
+    window[callbackName] = function(data) {
+      resuelto = true;
+      resolve(data);
+      delete window[callbackName];
+      script.remove();
+    };
+
+    const qs = new URLSearchParams({ ...params, callback: callbackName }).toString();
+    script.src = APPS_SCRIPT_URL + '?' + qs;
+    script.onerror = () => {
+      if (!resuelto) { resolve({ found:false }); delete window[callbackName]; script.remove(); }
+    };
+    document.body.appendChild(script);
+
+    setTimeout(() => {
+      if (!resuelto) { resolve({ found:false }); delete window[callbackName]; script.remove(); }
+    }, 6000);
+  });
+}
+
+// TABS
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('activo'));
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('activo'));
+    btn.classList.add('activo');
+    document.getElementById(btn.dataset.panel).classList.add('activo');
+    btn.scrollIntoView({ behavior:'smooth', block:'nearest', inline:'center' });
+  });
+});
+
+// Cargar precios guardados
+function cargarPrecios() {
+  try {
+    const guardados = JSON.parse(localStorage.getItem('zayis-precios') || '{}');
+    document.querySelectorAll('[data-id]').forEach(el => {
+      if (guardados[el.dataset.id]) el.textContent = guardados[el.dataset.id];
+    });
+  } catch(e) {}
+}
+cargarPrecios();
+
+// ADMIN
+const PASS = 'zayi2025';
+const modal     = document.getElementById('adminModal');
+const loginDiv  = document.getElementById('adminLogin');
+const editorDiv = document.getElementById('adminEditor');
+const errorMsg  = document.getElementById('adminError');
+
+document.getElementById('btnAdmin').addEventListener('click', () => {
+  modal.classList.add('visible');
+  loginDiv.style.display = 'block';
+  editorDiv.style.display = 'none';
+  document.getElementById('adminPass').value = '';
+  errorMsg.style.display = 'none';
+});
+
+document.getElementById('btnCancelarLogin').addEventListener('click', () => modal.classList.remove('visible'));
+modal.addEventListener('click', e => { if(e.target === modal) modal.classList.remove('visible'); });
+
+document.getElementById('btnIngresar').addEventListener('click', ingresar);
+document.getElementById('adminPass').addEventListener('keydown', e => { if(e.key==='Enter') ingresar(); });
+
+function ingresar() {
+  if (document.getElementById('adminPass').value === PASS) {
+    errorMsg.style.display = 'none';
+    loginDiv.style.display = 'none';
+    editorDiv.style.display = 'block';
+    document.getElementById('adminScriptUrl').value = APPS_SCRIPT_URL;
+    construirEditor();
+  } else {
+    errorMsg.style.display = 'block';
+  }
+}
+
+document.getElementById('btnSalir').addEventListener('click', () => modal.classList.remove('visible'));
+
+function construirEditor() {
+  const lista = document.getElementById('editorLista');
+  lista.innerHTML = '';
+  document.querySelectorAll('.panel').forEach(panel => {
+    const titulo = panel.querySelector('.cat-titulo');
+    const items  = panel.querySelectorAll('[data-id]');
+    if (!titulo || !items.length) return;
+    const cat = document.createElement('div');
+    cat.className = 'editor-cat';
+    cat.textContent = titulo.textContent.trim();
+    lista.appendChild(cat);
+    items.forEach(el => {
+      const contenedor = el.closest('.item, .combo-card');
+      let nombre = el.dataset.id;
+      if (contenedor) {
+        const n = contenedor.querySelector('.item-nombre, .combo-nombre');
+        if (n) nombre = n.textContent.trim();
+      }
+      const row = document.createElement('div');
+      row.className = 'editor-item';
+      row.innerHTML = `<span class="editor-nombre">${nombre}</span><input class="editor-precio" type="text" data-target="${el.dataset.id}" value="${el.textContent.trim()}">`;
+      lista.appendChild(row);
+    });
+  });
+}
+
+document.getElementById('btnGuardar').addEventListener('click', () => {
+  const guardados = {};
+  document.querySelectorAll('.editor-precio').forEach(input => {
+    let val = input.value.trim();
+    if (!val.startsWith('$')) val = '$' + val;
+    guardados[input.dataset.target] = val;
+    const el = document.querySelector(`[data-id="${input.dataset.target}"]`);
+    if (el) el.textContent = val;
+  });
+  try { 
+    localStorage.setItem('zayis-precios', JSON.stringify(guardados));
+    const urlVal = document.getElementById('adminScriptUrl').value.trim();
+    localStorage.setItem('zayis-script-url', urlVal);
+    APPS_SCRIPT_URL = urlVal;
+  } catch(e) {}
+  
+  const btn = document.getElementById('btnGuardar');
+  btn.textContent = '✅ ¡Guardado!';
+  setTimeout(() => { btn.textContent = '💾 Guardar cambios'; }, 2000);
+});
+
+
+// ===== CARRITO =====
+const carritoData = {};  // { id: { nombre, precio, qty } }
+const WA_NUMBER = '573178851530';
+
+function parsePrecio(str) {
+  return parseInt(str.replace(/[^0-9]/g, '')) || 0;
+}
+
+function formatPrecio(n) {
+  return '$' + n.toLocaleString('es-CO');
+}
+
+function agregarAlCarrito(id, nombre, btn) {
+  const priceEl = document.querySelector('[data-id="' + id + '"]');
+  const precio = priceEl ? parsePrecio(priceEl.textContent) : 0;
+  if (!carritoData[id]) {
+    carritoData[id] = { nombre, precio, qty: 0 };
+  }
+  carritoData[id].qty++;
+  actualizarUI();
+  
+  // Feedback visual
+  if (btn) {
+    btn.textContent = '✓';
+    btn.style.background = 'linear-gradient(135deg,#25d366,#128c7e)';
+    setTimeout(() => {
+      btn.textContent = '+';
+      btn.style.background = '';
+    }, 700);
+  }
+
+  // Lógica de Upselling / Agente de ventas sugerido (Hamburguesa -> Papas adicionales)
+  if (id.startsWith('hamb-') && !upselledThisSession && !carritoData['papa-francesa']) {
+    abrirUpselling();
+  }
+}
+
+function cambiarQty(id, delta) {
+  if (!carritoData[id]) return;
+  carritoData[id].qty += delta;
+  if (carritoData[id].qty <= 0) delete carritoData[id];
+  actualizarUI();
+}
+
+function actualizarUI() {
+  const items = Object.entries(carritoData).filter(([, v]) => v.qty > 0);
+  const totalQty = items.reduce((s, [, v]) => s + v.qty, 0);
+  const totalPrecio = items.reduce((s, [, v]) => s + v.precio * v.qty, 0);
+
+  // Badge
+  const badge = document.getElementById('carritoBadge');
+  badge.textContent = totalQty;
+  badge.classList.toggle('visible', totalQty > 0);
+
+  // Items lista
+  const contenedor = document.getElementById('carritoItems');
+  const vacio = document.getElementById('carritoVacio');
+  const extras = document.getElementById('carritoExtras');
+  const pie = document.getElementById('carritoPie');
+
+  if (items.length === 0) {
+    vacio.style.display = '';
+    contenedor.innerHTML = '';
+    extras.style.display = 'none';
+    pie.style.display = 'none';
+    return;
+  }
+
+  vacio.style.display = 'none';
+  extras.style.display = '';
+  pie.style.display = '';
+
+  contenedor.innerHTML = items.map(([id, v]) => `
+    <div class="carrito-item">
+      <div class="carrito-item-nombre">${v.nombre}</div>
+      <div class="carrito-controles">
+        <button class="btn-qty" onclick="cambiarQty('${id}',-1)">−</button>
+        <span class="qty-num">${v.qty}</span>
+        <button class="btn-qty" onclick="cambiarQty('${id}',1)">+</button>
+      </div>
+      <div class="carrito-item-subtotal">${formatPrecio(v.precio * v.qty)}</div>
+    </div>
+  `).join('');
+
+  document.getElementById('carritoTotal').textContent = formatPrecio(totalPrecio);
+  
+  // Mostrar u ocultar widgets de fidelización basados en clienteActual
+  const cardLoyalty = document.getElementById('cartLoyaltyCard');
+  const cartInfo = document.getElementById('cartClienteInfo');
+  
+  if (clienteActual) {
+    cardLoyalty.style.display = 'block';
+    cartInfo.style.display = 'flex';
+    document.getElementById('cartLoyaltyName').textContent = 'Tarjeta de Puntos: ' + clienteActual.nombre;
+    document.getElementById('cartLoyaltyPointsText').textContent = `Tienes ${clienteActual.puntos} de 12 puntos.`;
+    document.getElementById('lblCartNombre').textContent = clienteActual.nombre;
+    document.getElementById('lblCartCelular').textContent = clienteActual.celular;
+    
+    // Si la compra actual es de 50 mil o más, indicar que sumará un punto
+    if (totalPrecio >= 50000) {
+      document.getElementById('cartLoyaltyPointsText').innerHTML = `Tienes ${clienteActual.puntos} de 12 puntos. <br><span style="color:#25d366;font-weight:700;">⭐ ¡Esta compra suma 1 punto!</span>`;
+    }
+    
+    renderPuntosGrid(clienteActual.puntos);
+  } else {
+    cardLoyalty.style.display = 'none';
+    cartInfo.style.display = 'none';
+  }
+}
+
+function renderPuntosGrid(puntos) {
+  const grid = document.getElementById('cartPuntosGrid');
+  grid.innerHTML = '';
+  for (let i = 1; i <= 12; i++) {
+    const circle = document.createElement('div');
+    circle.className = 'punto-circulo';
+    if (i === 12) {
+      circle.classList.add('regalo');
+      circle.innerHTML = '🎁';
+    } else {
+      circle.textContent = i;
+    }
+    if (i <= puntos) {
+      circle.classList.add('activo');
+    }
+    grid.appendChild(circle);
+  }
+  document.getElementById('obsequioAlerta').style.display = (puntos >= 12) ? 'block' : 'none';
+}
+
+function abrirCarrito() {
+  document.getElementById('carritoModal').classList.add('visible');
+  document.body.style.overflow = 'hidden';
+  actualizarUI();
+}
+
+function cerrarCarrito() {
+  document.getElementById('carritoModal').classList.remove('visible');
+  document.body.style.overflow = '';
+}
+
+// Cerrar al hacer clic fuera del panel del carrito
+document.getElementById('carritoModal').addEventListener('click', function(e) {
+  if (e.target === this) cerrarCarrito();
+});
+
+
+// ===== INTERACCIÓN POR VOZ =====
+function decirVoz(texto) {
+  if ('speechSynthesis' in window) {
+    try {
+      window.speechSynthesis.cancel();
+      // Si el texto está vacío, sirve para activar el sintetizador bajo interacción del usuario
+      if (!texto) {
+        const silentUtterance = new SpeechSynthesisUtterance('');
+        window.speechSynthesis.speak(silentUtterance);
+        return;
+      }
+      const msg = new SpeechSynthesisUtterance(texto);
+      msg.lang  = 'es-CO';
+      msg.rate  = 0.92;
+      msg.pitch = 1.05;
+      const voces = window.speechSynthesis.getVoices();
+      const vozES = voces.find(v => v.lang.startsWith('es')) || null;
+      if (vozES) msg.voice = vozES;
+      window.speechSynthesis.speak(msg);
+    } catch (e) {
+      console.warn("Fallo de voz de bienvenida:", e);
+    }
+  }
+}
+
+
+// ===== ASISTENTE DE VENTAS (UPSELLING) =====
+function abrirUpselling() {
+  const modal = document.getElementById('upsellModal');
+  const nombreCliente = clienteActual ? clienteActual.nombre.split(' ')[0] : 'don Carlos';
+  const queryNombre = clienteActual ? `Don ${nombreCliente}` : 'Hola';
+  
+  document.getElementById('upsellText').textContent = `¡${queryNombre}! ¿Deseas acompañar esa deliciosa hamburguesa con una porción de papas a la francesa crujientes por solo $5.000?`;
+
+  modal.classList.add('visible');
+  decirVoz(`${queryNombre}, ¿desea acompañar esa rica hamburguesa con unas ricas papas a la francesa por solo cinco mil pesos?`);
+  upselledThisSession = true;
+}
+
+document.getElementById('btnUpsellSi').addEventListener('click', () => {
+  agregarAlCarrito('papa-francesa', 'Papa a la francesa', null);
+  document.getElementById('upsellModal').classList.remove('visible');
+  decirVoz("Excelente elección, agregadas.");
+});
+
+document.getElementById('btnUpsellNo').addEventListener('click', () => {
+  document.getElementById('upsellModal').classList.remove('visible');
+});
+
+
+// ===== CONSULTAS DE CLIENTES A BASE DE DATOS =====
+async function buscarCliente(celular) {
+  const clientesLocales = JSON.parse(localStorage.getItem('zayis-clientes-db') || '{}');
+
+  if (!APPS_SCRIPT_URL) {
+    if (clientesLocales[celular]) return { found: true, ...clientesLocales[celular] };
+    return { found: false };
+  }
+
+  try {
+    const res = await jsonpGet({ action: 'getCliente', celular: celular });
+    if (res && res.found) {
+      // Normaliza los nombres de columna que devuelve el Apps Script (Telefono, Nombre, Fecha de cumpleaños, Direccion, Cantidad, Puntos)
+      return {
+        found: true,
+        nombre: res.nombre || '',
+        direccion: res.direccion || '',
+        cumpleanos: res.cumpleanos || '',
+        puntos: parseInt(res.puntos) || 0,
+        cantidad: parseInt(res.cantidad) || 0
+      };
+    }
+    if (clientesLocales[celular]) return { found: true, ...clientesLocales[celular] };
+    return { found: false };
+  } catch (e) {
+    console.error("Error consultando Sheets:", e);
+    if (clientesLocales[celular]) return { found: true, ...clientesLocales[celular] };
+    return { found: false };
+  }
+}
+
+function registrarClienteLocal(celular, nombre, direccion, cumpleanos) {
+  const db = JSON.parse(localStorage.getItem('zayis-clientes-db') || '{}');
+  const nuevoCliente = {
+    celular,
+    nombre,
+    direccion,
+    cumpleanos,
+    puntos: 0,
+    ultimaVisita: new Date().toISOString(),
+    totalGastado: 0
+  };
+  db[celular] = nuevoCliente;
+  localStorage.setItem('zayis-clientes-db', JSON.stringify(db));
+
+  // Sincronizar el nuevo cliente con Google Sheets (hoja "Cliente")
+  enviarAppsScript({
+    tipo: 'registro',
+    celular,
+    nombre,
+    direccion,
+    cumpleanos
+  }).catch(e => console.warn('No se pudo sincronizar nuevo cliente con Sheets:', e));
+
+  return nuevoCliente;
+}
+
+
+// ===== CONEXIÓN DE BASE DE DATOS Y WHATSAPP =====
+async function enviarWhatsapp() {
+  const items = Object.values(carritoData).filter(v => v.qty > 0);
+  if (!items.length) return;
+
+  const btnWA = document.getElementById('btnWhatsapp');
+  btnWA.disabled = true;
+  btnWA.innerHTML = 'Procesando pedido... ⏳';
+
+  const totalPrecio = items.reduce((s, v) => s + v.precio * v.qty, 0);
+  const desechables = document.getElementById('chkDesechables').checked;
+  const domicilio = document.getElementById('inputDomicilio').value.trim();
+  const notas = document.getElementById('inputNotas').value.trim();
+
+  let puntosGanados = totalPrecio >= 50000 ? 1 : 0;
+  let obsequioReclamado = false;
+  let puntosNuevos = clienteActual ? clienteActual.puntos : 0;
+
+  // 1. Calcular puntos nuevos (siempre, tengamos o no conexión a Sheets)
+  if (clienteActual) {
+    puntosNuevos += puntosGanados;
+    if (puntosNuevos >= 12) {
+      obsequioReclamado = true;
+      puntosNuevos -= 12;
+    }
+    clienteActual.puntos = puntosNuevos;
+    clienteActual.direccion = domicilio || clienteActual.direccion;
+
+    // Actualizar base local siempre
+    const locales = JSON.parse(localStorage.getItem('zayis-clientes-db') || '{}');
+    locales[clienteActual.celular] = clienteActual;
+    localStorage.setItem('zayis-clientes-db', JSON.stringify(locales));
+
+    // 2. Guardar el pedido en Google Sheets (hoja "Pedido") y actualizar la hoja "Cliente"
+    const payload = {
+      tipo: 'pedido',
+      celular: clienteActual.celular,
+      nombre: clienteActual.nombre,
+      direccion: clienteActual.direccion,
+      productos: items.map(v => ({ producto: v.nombre, cantidad: v.qty, valor: v.precio * v.qty })),
+      total: totalPrecio,
+      puntos: puntosNuevos
+    };
+
+    try {
+      await enviarAppsScript(payload);
+    } catch (e) {
+      console.error("Error enviando pedido a Sheets:", e);
+    }
+  }
+
+  // 2. Construir mensaje de WhatsApp
+  let msg = '🍔 *PEDIDO ZAYI\'S* 🍔\n';
+  msg += '-------------------------------\n';
+  if (clienteActual) {
+    msg += `👤 *Cliente:* ${clienteActual.nombre}\n`;
+    msg += `📞 *Celular:* ${clienteActual.celular}\n`;
+    if (domicilio || clienteActual.direccion) {
+      msg += `📍 *Dirección:* ${domicilio || clienteActual.direccion}\n`;
+    }
+    if (clienteActual.cumpleanos) {
+      msg += `🎂 *Cumpleaños:* ${clienteActual.cumpleanos}\n`;
+    }
+    msg += '-------------------------------\n';
+  }
+  
+  msg += '*Productos:*\n';
+  items.forEach(v => {
+    msg += `• ${v.qty}x ${v.nombre} — ${formatPrecio(v.precio * v.qty)}\n`;
+  });
+  msg += '-------------------------------\n';
+  msg += `*Total: ${formatPrecio(totalPrecio)}*\n`;
+  if (desechables) msg += '♻️ Con desechables\n';
+  if (notas) msg += `📝 Notas: ${notas}\n`;
+  
+  if (clienteActual) {
+    msg += `⭐ Puntos ganados hoy: +${puntosGanados}\n`;
+    msg += `📊 Balance de puntos actual: ${puntosNuevos} / 12\n`;
+    if (obsequioReclamado) {
+      msg += '🎁 *¡RECLAMA REGALO! (12 puntos completados)*\n';
+    }
+  }
+  msg += '-------------------------------\n';
+  msg += '¡Muchas gracias por su compra! 🙏';
+
+  // Alerta de voz antes de redirigir
+  if (clienteActual) {
+    if (obsequioReclamado) {
+      decirVoz(`¡Felicidades, has completado tus doce puntos y reclamado tu obsequio! Tu pedido ha sido procesado.`);
+    } else if (puntosGanados > 0) {
+      decirVoz(`Gracias por tu compra, has acumulado un nuevo punto. Ahora tienes ${puntosNuevos} puntos en tu tarjeta.`);
+    } else {
+      decirVoz("Gracias por tu pedido, ya está listo para ser enviado.");
+    }
+  }
+
+  // Retrasar redirección para permitir que la voz empiece
+  setTimeout(() => {
+    btnWA.disabled = false;
+    btnWA.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg> Pedir por WhatsApp';
+    
+    const url = 'https://wa.me/' + WA_NUMBER + '?text=' + encodeURIComponent(msg);
+    window.open(url, '_blank');
+  }, 2500);
+}
+
+
+// ===== SISTEMA DE FIDELIZACIÓN (INICIO DE SPLASH) =====
+(function(){
+  const splash = document.getElementById('splash');
+  const btnConsultar = document.getElementById('btnConsultarPuntos');
+  const btnOmitir = document.getElementById('btnOmitirLoyalty');
+  const btnRegistrar = document.getElementById('btnRegistrarCliente');
+  
+  const step1 = document.getElementById('loyaltyStep1');
+  const step2 = document.getElementById('loyaltyStep2');
+  const inputCelular = document.getElementById('inputSplashCelular');
+
+  function darBienvenidaGeneral() {
+    decirVoz('Bienvenido a Zayi\u2019s Comidas Rápidas, donde encontrarás excelencia, sabor y servicio. ¡Qué bueno tenerte aquí!');
+  }
+
+  function cerrarSplash() {
+    splash.classList.add('ocultar');
+    setTimeout(() => { splash.style.display = 'none'; }, 750);
+  }
+
+  // Omitir registro
+  btnOmitir.addEventListener('click', () => {
+    decirVoz(""); // Activar sintetizador
+    darBienvenidaGeneral();
+    cerrarSplash();
+  });
+
+  // Consultar celular
+  btnConsultar.addEventListener('click', async () => {
+    // 💡 ACTIVACIÓN DE VOZ INMEDIATA
+    decirVoz(""); 
+
+    const celular = inputCelular.value.trim();
+    if (!celular || celular.length < 7) {
+      alert("Por favor ingresa un número de celular válido.");
+      return;
+    }
+    
+    btnConsultar.disabled = true;
+    btnConsultar.textContent = 'Buscando... 🔎';
+    
+    const res = await buscarCliente(celular);
+    
+    btnConsultar.disabled = false;
+    btnConsultar.textContent = 'Consultar';
+    
+    if (res.found) {
+      clienteActual = {
+        celular: celular,
+        nombre: res.nombre,
+        direccion: res.direccion,
+        cumpleanos: res.cumpleanos,
+        puntos: parseInt(res.puntos) || 0
+      };
+      
+      const primerNombre = res.nombre.split(' ')[0];
+      decirVoz(`¡Hola don ${primerNombre}! Mucho gusto volverlo a tener por aquí. ¿Desea que le recomiende algo o desea verificar por usted mismo el menú?`);
+      
+      // Pre-llenar campos en el carrito
+      document.getElementById('inputDomicilio').value = res.direccion;
+      
+      cerrarSplash();
+    } else {
+      // Mostrar registro de nuevo usuario
+      document.getElementById('lblSplashCelular').textContent = celular;
+      step1.style.display = 'none';
+      step2.style.display = 'block';
+    }
+  });
+
+  // Registrar cliente
+  btnRegistrar.addEventListener('click', () => {
+    decirVoz(""); // Activar sintetizador
+
+    // BUG FIX: Leer el celular desde el label visible (evita problemas de autocomplete en el input)
+    const celular = document.getElementById('lblSplashCelular').textContent.trim() || inputCelular.value.trim();
+    const nombre = document.getElementById('regNombre').value.trim();
+    const direccion = document.getElementById('regDireccion').value.trim();
+    const cumpleanos = document.getElementById('regCumpleanos').value.trim();
+
+    if (!celular || celular.length < 7) {
+      alert("Error: no se pudo obtener el número de celular. Por favor recarga e intenta de nuevo.");
+      return;
+    }
+
+    if (!nombre || !direccion) {
+      alert("Por favor completa los campos de Nombre y Dirección.");
+      return;
+    }
+
+    clienteActual = registrarClienteLocal(celular, nombre, direccion, cumpleanos);
+    
+    const primerNombre = nombre.split(' ')[0];
+    decirVoz(`¡Hola ${primerNombre}! Registro completado con éxito. Bienvenido a Zayi's, disfruta de nuestro menú.`);
+    
+    document.getElementById('inputDomicilio').value = direccion;
+    
+    cerrarSplash();
+  });
+
+  // Cargar voces
+  if (window.speechSynthesis.getVoices().length === 0) {
+    window.speechSynthesis.addEventListener('voiceschanged', () => {}, { once: true });
+  }
+})();
+</script>
+</body>
+</html>
